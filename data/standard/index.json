@@ -1,53 +1,5 @@
 [
   {
-    "id": "videre-12860523",
-    "name": "Standard Challenge 32",
-    "cleanName": "Challenge 32",
-    "date": "2026-12-04",
-    "format": "Standard",
-    "source": "videre",
-    "url": "https://api.videreproject.com/events?event_id=12860523",
-    "playerCount": 49,
-    "roundCount": 9,
-    "matchCount": 134,
-    "importance": "competitive",
-    "tabletop": false,
-    "pairings": true,
-    "path": "2026-12/videre-12860523.json"
-  },
-  {
-    "id": "videre-12860518",
-    "name": "Standard Challenge 32",
-    "cleanName": "Challenge 32",
-    "date": "2026-12-03",
-    "format": "Standard",
-    "source": "videre",
-    "url": "https://api.videreproject.com/events?event_id=12860518",
-    "playerCount": 44,
-    "roundCount": 9,
-    "matchCount": 118,
-    "importance": "competitive",
-    "tabletop": false,
-    "pairings": true,
-    "path": "2026-12/videre-12860518.json"
-  },
-  {
-    "id": "videre-12859893",
-    "name": "Standard Challenge 32",
-    "cleanName": "Challenge 32",
-    "date": "2026-11-30",
-    "format": "Standard",
-    "source": "videre",
-    "url": "https://api.videreproject.com/events?event_id=12859893",
-    "playerCount": 44,
-    "roundCount": 9,
-    "matchCount": 112,
-    "importance": "competitive",
-    "tabletop": false,
-    "pairings": true,
-    "path": "2026-11/videre-12859893.json"
-  },
-  {
     "id": "videre-12859863",
     "name": "Standard Challenge 32",
     "cleanName": "Challenge 32",
@@ -112,6 +64,22 @@
     "path": "2026-11/videre-12858960.json"
   },
   {
+    "id": "melee-477106",
+    "name": "NRG Series: Magic $2.5k Standard Trial",
+    "cleanName": "NRG Series: Magic $2.5k Trial",
+    "date": "2026-11-22",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/477106",
+    "playerCount": 41,
+    "roundCount": 9,
+    "matchCount": 116,
+    "importance": "other",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-11/melee-477106.json"
+  },
+  {
     "id": "videre-12858912",
     "name": "Standard Showcase Challenge",
     "cleanName": "Showcase Challenge",
@@ -126,6 +94,22 @@
     "tabletop": false,
     "pairings": true,
     "path": "2026-11/videre-12858912.json"
+  },
+  {
+    "id": "melee-491990",
+    "name": "Mont Planar Championship",
+    "cleanName": "Mont Planar Championship",
+    "date": "2026-11-21",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/491990",
+    "playerCount": 70,
+    "roundCount": 10,
+    "matchCount": 226,
+    "importance": "other",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-11/melee-491990.json"
   },
   {
     "id": "videre-12858930",
@@ -208,6 +192,22 @@
     "path": "2026-11/videre-12858100.json"
   },
   {
+    "id": "melee-471980",
+    "name": "World Championship 32 in Atlanta, USA",
+    "cleanName": "World Championship 32 in Atlanta, USA",
+    "date": "2026-11-13",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/471980",
+    "playerCount": 127,
+    "roundCount": 11,
+    "matchCount": 375,
+    "importance": "professional",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-11/melee-471980.json"
+  },
+  {
     "id": "videre-12857709",
     "name": "Standard Challenge 32",
     "cleanName": "Challenge 32",
@@ -288,6 +288,22 @@
     "path": "2026-11/videre-12857416.json"
   },
   {
+    "id": "melee-469599",
+    "name": "标准杯3 / Standard Cup 3",
+    "cleanName": "Standard Cup 3 - Beijing",
+    "date": "2026-11-01",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/469599",
+    "playerCount": 265,
+    "roundCount": 5,
+    "matchCount": 424,
+    "importance": "competitive",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-11/melee-469599.json"
+  },
+  {
     "id": "videre-12857432",
     "name": "Standard Showcase Challenge",
     "cleanName": "Showcase Challenge",
@@ -304,6 +320,38 @@
     "path": "2026-10/videre-12857432.json"
   },
   {
+    "id": "melee-457663",
+    "name": "聚光灯系列赛：现实裂界 Magic Spotlight: Fracture",
+    "cleanName": "Spotlight FRA - Beijing",
+    "date": "2026-10-31",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/457663",
+    "playerCount": 858,
+    "roundCount": 18,
+    "matchCount": 3789,
+    "importance": "premier",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-10/melee-457663.json"
+  },
+  {
+    "id": "melee-469598",
+    "name": "标准杯2 / Standard Cup 2",
+    "cleanName": "Standard Cup 2 - Beijing",
+    "date": "2026-10-31",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/469598",
+    "playerCount": 269,
+    "roundCount": 5,
+    "matchCount": 446,
+    "importance": "competitive",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-10/melee-469598.json"
+  },
+  {
     "id": "videre-12857386",
     "name": "Standard Challenge 32",
     "cleanName": "Challenge 32",
@@ -318,6 +366,22 @@
     "tabletop": false,
     "pairings": true,
     "path": "2026-10/videre-12857386.json"
+  },
+  {
+    "id": "melee-469597",
+    "name": "标准杯1 / Standard Cup 1",
+    "cleanName": "Standard Cup 1 - Beijing",
+    "date": "2026-10-30",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/469597",
+    "playerCount": 400,
+    "roundCount": 6,
+    "matchCount": 838,
+    "importance": "competitive",
+    "tabletop": true,
+    "pairings": true,
+    "path": "2026-10/melee-469597.json"
   },
   {
     "id": "videre-12857012",
@@ -398,6 +462,22 @@
     "tabletop": true,
     "pairings": true,
     "path": "2026-10/melee-462468.json"
+  },
+  {
+    "id": "melee-472270",
+    "name": "Arena Championship 13",
+    "cleanName": "Arena Championship 13",
+    "date": "2026-10-24",
+    "format": "Standard",
+    "source": "melee",
+    "url": "https://melee.gg/Tournament/View/472270",
+    "playerCount": 176,
+    "roundCount": 13,
+    "matchCount": 530,
+    "importance": "professional",
+    "tabletop": false,
+    "pairings": true,
+    "path": "2026-10/melee-472270.json"
   },
   {
     "id": "videre-12856970",
