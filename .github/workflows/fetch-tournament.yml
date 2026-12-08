@@ -12,6 +12,11 @@ on:
         required: false
         type: boolean
         default: true
+      force:
+        description: 'Import even if the import checks reject it (singleton, no decklists, < 3 rounds)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,7 +35,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - name: Fetch tournament data
-        run: bun run scripts/fetch-tournament.ts "${{ inputs.tournament_url }}"
+        run: bun run scripts/fetch-tournament.ts "${{ inputs.tournament_url }}" ${{ inputs.force && '--force' || '' }}
 
       - name: Check/rebuild card image index
         run: |

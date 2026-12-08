@@ -29,31 +29,35 @@ const SINGLETON_EVENT_SHARE = 0.5;
 export const SKIPPED_EXIT_CODE = 2;
 
 /** Fewest completed Swiss rounds an event needs to be worth importing. */
-export const DEFAULT_MIN_ROUNDS = 3;
+const MIN_SWISS_ROUNDS = 3;
 
 interface CardEntry {
 	cardName: string;
 	quantity: number;
 }
 
+/**
+ * Whether the mainboard runs every nonbasic card as a 1-of, or null when it
+ * has too few nonbasics to tell (see MIN_NONBASIC_CARDS).
+ */
+function judgeSingleton(mainboard: CardEntry[]): boolean | null {
+	const nonbasics = mainboard.filter((c) => !BASIC_LANDS.has(c.cardName));
+	if (nonbasics.length < MIN_NONBASIC_CARDS) return null;
+	return nonbasics.every((c) => c.quantity === 1);
+}
+
 /** True if the mainboard runs every nonbasic card as a 1-of. */
 export function isSingletonDeck(mainboard: CardEntry[]): boolean {
-	const nonbasics = mainboard.filter((c) => !BASIC_LANDS.has(c.cardName));
-	if (nonbasics.length < MIN_NONBASIC_CARDS) return false;
-	return nonbasics.every((c) => c.quantity === 1);
+	return judgeSingleton(mainboard) === true;
 }
 
 /** Share of judged decklists (see MIN_NONBASIC_CARDS) that are singleton. */
 export function singletonShare(tournament: TournamentData): number {
-	let judged = 0;
-	let singleton = 0;
-	for (const deck of Object.values(tournament.decklists)) {
-		const nonbasics = deck.mainboard.filter((c) => !BASIC_LANDS.has(c.cardName));
-		if (nonbasics.length < MIN_NONBASIC_CARDS) continue;
-		judged++;
-		if (isSingletonDeck(deck.mainboard)) singleton++;
-	}
-	return judged === 0 ? 0 : singleton / judged;
+	const verdicts = Object.values(tournament.decklists)
+		.map((deck) => judgeSingleton(deck.mainboard))
+		.filter((v) => v !== null);
+	if (verdicts.length === 0) return 0;
+	return verdicts.filter(Boolean).length / verdicts.length;
 }
 
 export function isSingletonFormat(format: string): boolean {
@@ -64,11 +68,7 @@ export function isSingletonFormat(format: string): boolean {
  * Reasons the tournament should not be imported as `format`; empty if it
  * passes. `format` is the format it will be filed under.
  */
-export function importProblems(
-	tournament: TournamentData,
-	format: string,
-	{ minRounds = DEFAULT_MIN_ROUNDS }: { minRounds?: number } = {},
-): string[] {
+export function importProblems(tournament: TournamentData, format: string): string[] {
 	const problems: string[] = [];
 
 	const deckCount = Object.keys(tournament.decklists).length;
@@ -77,8 +77,10 @@ export function importProblems(
 	const swissRounds = Object.values(tournament.rounds).filter(
 		(r) => !r.isPlayoff,
 	).length;
-	if (swissRounds < minRounds) {
-		problems.push(`only ${swissRounds} completed Swiss round(s), need ${minRounds}`);
+	if (swissRounds < MIN_SWISS_ROUNDS) {
+		problems.push(
+			`only ${swissRounds} completed Swiss round(s), need ${MIN_SWISS_ROUNDS}`,
+		);
 	}
 
 	if (!isSingletonFormat(format)) {

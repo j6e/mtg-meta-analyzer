@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       start:
-        description: 'Start date (YYYY-MM-DD), defaults to 14 days ago'
+        description: 'Start date (YYYY-MM-DD), defaults to 28 days ago'
         required: false
         type: string
       end:
@@ -23,6 +23,11 @@ on:
 
 permissions:
   contents: write
+
+# Shared by the workflows that push data/ to master, so their pushes don't race.
+concurrency:
+  group: data-push
+  cancel-in-progress: false
 
 jobs:
   fetch:
@@ -40,15 +45,15 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # Looks back two weeks so events melee.gg only marked Ended after the
-      # previous run are still picked up; already-fetched events are skipped.
+      # Looks back four weeks so events melee.gg only marked Ended after
+      # earlier runs are still picked up; already-fetched events are skipped.
       - name: List candidate tournaments
         env:
           START: ${{ inputs.start }}
           END: ${{ inputs.end }}
           MIN_PLAYERS: ${{ inputs.min_players || '32' }}
         run: |
-          START="${START:-$(date -u -d '14 days ago' +%Y-%m-%d)}"
+          START="${START:-$(date -u -d '28 days ago' +%Y-%m-%d)}"
           END="${END:-$(date -u +%Y-%m-%d)}"
           echo "MELEE_RANGE=$START to $END" >> "$GITHUB_ENV"
           bun run scripts/list-tournaments.ts \
@@ -111,9 +116,14 @@ jobs:
           git pull --rebase origin master
           git push
 
-      # Commit whatever was fetched, then fail the run so a fetch error is noticed.
+      # A few failed fetches only warn: failing the run would also stop
+      # deploy.yml from publishing the events that did import. If nothing
+      # imported at all, melee.gg or the scripts are likely broken, so fail.
       - name: Report fetch failures
         if: steps.fetch.outcome == 'failure'
         run: |
-          echo "Some tournaments failed to fetch; see the Fetch tournaments step." >&2
-          exit 1
+          if grep -q '^--- Results: 0 succeeded' "$RUNNER_TEMP/fetch.log"; then
+            echo "::error::Every melee tournament failed to fetch; see the Fetch tournaments step."
+            exit 1
+          fi
+          echo "::warning::Some melee tournaments failed to fetch; see the Fetch tournaments step."

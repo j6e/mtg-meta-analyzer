@@ -17,6 +17,11 @@ on:
 permissions:
   contents: write
 
+# Shared by the workflows that push data/ to master, so their pushes don't race.
+concurrency:
+  group: data-push
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
