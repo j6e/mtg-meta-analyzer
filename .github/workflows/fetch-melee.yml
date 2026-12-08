@@ -1,0 +1,119 @@
+name: Fetch Melee Tournaments
+
+on:
+  schedule:
+    # Mondays at 07:00 UTC, once the weekend's events have ended,
+    # including Sunday-evening ones in the Americas.
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      start:
+        description: 'Start date (YYYY-MM-DD), defaults to 14 days ago'
+        required: false
+        type: string
+      end:
+        description: 'End date (YYYY-MM-DD), defaults to today'
+        required: false
+        type: string
+      min_players:
+        description: 'Minimum decklist count'
+        required: false
+        type: string
+        default: '32'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      # Looks back two weeks so events melee.gg only marked Ended after the
+      # previous run are still picked up; already-fetched events are skipped.
+      - name: List candidate tournaments
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          MIN_PLAYERS: ${{ inputs.min_players || '32' }}
+        run: |
+          START="${START:-$(date -u -d '14 days ago' +%Y-%m-%d)}"
+          END="${END:-$(date -u +%Y-%m-%d)}"
+          echo "MELEE_RANGE=$START to $END" >> "$GITHUB_ENV"
+          bun run scripts/list-tournaments.ts \
+            --start "$START" --end "$END" \
+            --min-players "$MIN_PLAYERS" --ended-only \
+            --out "$RUNNER_TEMP/candidates.csv"
+          {
+            echo "### Candidates ($START to $END, $MIN_PLAYERS+ decklists)"
+            echo '```'
+            cat "$RUNNER_TEMP/candidates.csv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Singleton (Highlander) events, events without decklists and events
+      # with fewer than 3 Swiss rounds are skipped by fetch-tournament.ts.
+      - name: Fetch tournaments
+        id: fetch
+        continue-on-error: true
+        shell: bash
+        run: |
+          if [ "$(wc -l < "$RUNNER_TEMP/candidates.csv")" -le 1 ]; then
+            echo "No new melee tournaments to fetch."
+            exit 0
+          fi
+          STATUS=0
+          bun run scripts/fetch-candidates.ts "$RUNNER_TEMP/candidates.csv" \
+            | tee "$RUNNER_TEMP/fetch.log" || STATUS=$?
+          {
+            echo "### Results"
+            echo '```'
+            sed -n '/^--- Results/,$p' "$RUNNER_TEMP/fetch.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$STATUS"
+
+      - name: Check/rebuild card image index
+        run: |
+          if bun run scripts/check-card-image-index.ts; then
+            echo "Card image index is current."
+          else
+            bun run scripts/build-card-image-index.ts
+          fi
+
+      - name: Commit and push
+        run: |
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new melee tournaments found."
+            exit 0
+          fi
+          COUNT=$(git diff --cached --name-only --diff-filter=A | grep -c 'melee-.*\.json$' || true)
+          if [ "$COUNT" -gt 0 ]; then
+            MESSAGE="data: fetch $COUNT melee tournaments ($MELEE_RANGE)"
+          else
+            MESSAGE="data: refresh card image index ($(date -u +%Y-%m-%d))"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$MESSAGE"
+          git pull --rebase origin master
+          git push
+
+      # Commit whatever was fetched, then fail the run so a fetch error is noticed.
+      - name: Report fetch failures
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "Some tournaments failed to fetch; see the Fetch tournaments step." >&2
+          exit 1

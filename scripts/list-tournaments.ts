@@ -14,6 +14,7 @@
  *   --all-formats            Include all formats (not just tracked ones)
  *   --min-players <n>        Minimum player/decklist count (default: 0)
  *   --include-fetched        Include tournaments already fetched in data/
+ *   --ended-only             Only tournaments melee.gg reports as Ended
  *   --out <path>             Write CSV to file instead of stdout
  *
  * Examples:
@@ -172,6 +173,7 @@ function parseArgs(argv: string[]) {
 		allFormats: boolean;
 		minPlayers: number;
 		includeFetched: boolean;
+		endedOnly: boolean;
 		out: string | null;
 	} = {
 		start: null,
@@ -180,6 +182,7 @@ function parseArgs(argv: string[]) {
 		allFormats: false,
 		minPlayers: 0,
 		includeFetched: false,
+		endedOnly: false,
 		out: null,
 	};
 
@@ -202,6 +205,9 @@ function parseArgs(argv: string[]) {
 				break;
 			case "--include-fetched":
 				opts.includeFetched = true;
+				break;
+			case "--ended-only":
+				opts.endedOnly = true;
 				break;
 			case "--out":
 				opts.out = args[++i];
@@ -353,6 +359,10 @@ async function main() {
 		tournaments = tournaments.filter((t) => t.Decklists >= opts.minPlayers);
 	}
 
+	if (opts.endedOnly) {
+		tournaments = tournaments.filter((t) => t.StatusDescription === "Ended");
+	}
+
 	// Exclude already-fetched tournaments (unless --include-fetched)
 	let excludedCount = 0;
 	if (!opts.includeFetched) {
@@ -410,6 +420,7 @@ async function main() {
 		opts.formats && `format=${opts.formats.join(",")}`,
 		!opts.formats && !opts.allFormats && "formats=tracked",
 		opts.minPlayers > 0 && `min-players=${opts.minPlayers}`,
+		opts.endedOnly && "ended-only",
 		!opts.includeFetched && `excluded-fetched=${excludedCount}`,
 	].filter(Boolean);
 	const filterStr = filters.length > 0 ? ` (${filters.join(", ")})` : "";

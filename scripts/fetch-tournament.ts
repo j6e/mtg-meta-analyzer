@@ -11,12 +11,18 @@
  *   bun run scripts/fetch-tournament.ts 72980 --dry-run
  *   bun run scripts/fetch-tournament.ts 394299 --format Standard
  *   bun run scripts/fetch-tournament.ts 394299 --skip-rounds 1,2,3,9,10,11
+ *
+ * Before writing, the tournament is checked by importProblems() (singleton
+ * events filed under a non-singleton format, no decklists, too few rounds).
+ * A tournament that fails is not written and the script exits with code 2
+ * (SKIPPED_EXIT_CODE). Pass --force to write it anyway.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { assembleTournament } from "./lib/assembler";
 import { parseArgValue } from "./lib/cli-utils";
 import { parseTournamentPage } from "./lib/html-parser";
+import { importProblems, SKIPPED_EXIT_CODE } from "./lib/import-guards";
 import {
 	cleanTournamentName,
 	getPrimaryFormat,
@@ -31,6 +37,7 @@ import type { MeleeMatchRow, MeleeStandingRow, ParsedRound } from "./lib/types";
 async function main() {
 	const args = process.argv.slice(2);
 	const dryRun = args.includes("--dry-run");
+	const force = args.includes("--force");
 	const formatFilter = parseArgValue(args, "--format");
 	const skipRoundsArg = parseArgValue(args, "--skip-rounds");
 	const skipRoundNumbers = skipRoundsArg
@@ -42,7 +49,7 @@ async function main() {
 
 	if (!input) {
 		console.error(
-			"Usage: bun run scripts/fetch-tournament.ts <tournament-url-or-id> [--dry-run] [--format <name>] [--skip-rounds <list>]",
+			"Usage: bun run scripts/fetch-tournament.ts <tournament-url-or-id> [--dry-run] [--force] [--format <name>] [--skip-rounds <list>]",
 		);
 		process.exit(1);
 	}
@@ -271,6 +278,17 @@ async function main() {
 	const relPath = `${yearMonth}/${filename}`;
 	const dir = join("data", formatSlug, yearMonth);
 	const filePath = join(dir, filename);
+
+	const problems = importProblems(tournament, primaryFormat);
+	if (problems.length > 0) {
+		console.warn(`\nImport check failed for ${tournament.meta.name}:`);
+		for (const p of problems) console.warn(`  - ${p}`);
+		if (!force) {
+			console.warn("Not written. Pass --force to import it anyway.");
+			process.exit(SKIPPED_EXIT_CODE);
+		}
+		console.warn("--force given, importing anyway.");
+	}
 
 	// Output
 	const json = JSON.stringify(tournament, null, 2);
