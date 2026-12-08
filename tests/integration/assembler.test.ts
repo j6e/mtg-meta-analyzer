@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assembleTournament } from "../../scripts/lib/assembler";
+import { assembleTournament, isOnlineEvent } from "../../scripts/lib/assembler";
 import type {
 	MeleeDecklistDetails,
 	MeleeMatchRow,
@@ -818,5 +818,20 @@ describe("assembleTournament", () => {
 		expect(result.players["100"].decklistIds).toEqual(["deck-draft", "deck-std"]);
 		expect(result.players["100"].reportedArchetypes).toEqual(["Unknown", "Mono Red"]);
 		expect(result.meta.formats).toEqual(["Draft", "Standard"]);
+	});
+});
+
+describe("isOnlineEvent", () => {
+	it("matches the Arena Championship", () => {
+		expect(isOnlineEvent("Arena Championship 13")).toBe(true);
+	});
+
+	it("does not match paper events that mention online or arena", () => {
+		expect(
+			isOnlineEvent(
+				"LCQ - Standard - SCG CON Baltimore - Friday - 9:30 am (Online Registration Only)",
+			),
+		).toBe(false);
+		expect(isOnlineEvent("第4回 S-Trad ARENA フォーマット：モダン")).toBe(false);
 	});
 });

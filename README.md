@@ -40,7 +40,12 @@ Fetch a tournament from melee.gg by ID or URL:
 ```bash
 bun run scripts/fetch-tournament.ts <tournament-id-or-url>
 bun run scripts/fetch-tournament.ts 72980 --dry-run   # preview without writing
+bun run scripts/fetch-tournament.ts 72980 --force     # import even if the checks below reject it
 ```
+
+Before writing, `fetch-tournament.ts` rejects (exit code 2) events where at least half the decks are singleton outside Duel Commander (Highlander events that melee.gg files as Vintage or Legacy), events with no decklists, and events with fewer than 3 Swiss rounds.
+
+The **Fetch Melee Tournaments** workflow runs this every Monday at 07:00 UTC for events from the last 28 days in tracked formats with 32+ decklists, and pushes them to master. It can also be run by hand with a custom date range.
 
 Tournament JSON files are saved to `data/tournaments/` and loaded at build time.
 

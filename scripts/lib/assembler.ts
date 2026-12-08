@@ -123,7 +123,7 @@ export function assembleTournament(input: AssembleInput): TournamentData {
 			playerCount: Object.keys(cleanedPlayers).length,
 			roundCount: completedRounds.length,
 			source: "melee",
-			tabletop: true,
+			tabletop: !isOnlineEvent(parsed.name),
 		},
 		players: cleanedPlayers,
 		decklists: decklistsOut,
@@ -270,4 +270,13 @@ function removeNoShows(
 	};
 
 	return { players: cleanedPlayers, rounds: cleanedRounds, removedCount: noShows.size };
+}
+
+/**
+ * melee.gg events played on MTG Arena rather than paper. Only the Arena
+ * Championship is matched by name: "Online Registration Only" LCQs and
+ * stores called "Arena" are paper events.
+ */
+export function isOnlineEvent(name: string): boolean {
+	return /\barena championship\b/i.test(name);
 }

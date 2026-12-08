@@ -7,12 +7,16 @@
  * The CSV must have the header: Format,Importance,Players,Name,URL,Date,Status,Organization,Tabletop
  * Each row's URL is parsed for the tournament ID, and --format is passed from the Format column.
  *
+ * Tournaments that fetch-tournament.ts rejects (see scripts/lib/import-guards.ts)
+ * are reported as skipped. The script exits 1 if any fetch failed outright.
+ *
  * Examples:
  *   bun run scripts/fetch-candidates.ts candidates.csv
  *   bun run scripts/fetch-candidates.ts candidates.csv --dry-run
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { SKIPPED_EXIT_CODE } from "./lib/import-guards";
 
 interface Candidate {
 	format: string;
@@ -82,7 +86,8 @@ function main() {
 	console.log(`Found ${candidates.length} candidates to fetch.\n`);
 
 	let succeeded = 0;
-	let failed = 0;
+	const skipped: Candidate[] = [];
+	const failed: Candidate[] = [];
 
 	for (let i = 0; i < candidates.length; i++) {
 		const c = candidates[i];
@@ -106,13 +111,22 @@ function main() {
 		if (result.status === 0) {
 			succeeded++;
 			console.log(`  ✔ Done\n`);
+		} else if (result.status === SKIPPED_EXIT_CODE) {
+			skipped.push(c);
+			console.log(`  – Skipped by import checks\n`);
 		} else {
-			failed++;
+			failed.push(c);
 			console.error(`  ✘ Failed (exit ${result.status})\n`);
 		}
 	}
 
-	console.log(`\n--- Results: ${succeeded} succeeded, ${failed} failed ---`);
+	console.log(
+		`\n--- Results: ${succeeded} succeeded, ${skipped.length} skipped, ${failed.length} failed ---`,
+	);
+	for (const c of skipped) console.log(`  skipped: ${c.name} (${c.url})`);
+	for (const c of failed) console.log(`  failed:  ${c.name} (${c.url})`);
+
+	if (failed.length > 0) process.exit(1);
 }
 
 main();
